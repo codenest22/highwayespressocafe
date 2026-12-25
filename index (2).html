@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Highway Espresso Cafe</title>
+<meta name="claude:search" content="Online menu and ordering site for Highway Espresso Cafe, a small cafe serving burgers, pizza, momos, Maggie, shakes, mojitos and coffee. Customers browse the menu with chai, vadapav and snacks, build a cart, and send the order to the cafe on WhatsApp. Chalkboard and gold look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f5eedd;--panel:#fffaf0;--ink:#1d1b18;--mute:#6b6458;--gold:#a8730a;--goldbg:#e9b53b;--line:#dccfb2;--ok:#2d7a46;--bad:#b3392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1e1d;--panel:#262928;--ink:#f3ecdc;--mute:#a49d8e;--gold:#eab83e;--goldbg:#eab83e;--line:#3a3e3c;--ok:#5cc07c;--bad:#ef7a6a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1e1d;--panel:#262928;--ink:#f3ecdc;--mute:#a49d8e;--gold:#eab83e;--goldbg:#eab83e;--line:#3a3e3c;--ok:#5cc07c;--bad:#ef7a6a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--goldbg);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font:800 20px 'Bricolage Grotesque',serif;text-decoration:none;margin-right:auto}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:6px 12px;border-radius:99px;text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--goldbg);color:#1d1b18}
+main{max-width:1040px;margin:auto;padding:24px 16px 80px}
+.btn{background:var(--goldbg);color:#1d1b18;border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;padding:28px 0}
+.hero h1{font-size:clamp(38px,7vw,72px);font-weight:800;letter-spacing:-.02em}
+.hero p{max-width:46ch;color:var(--mute);font-size:18px}
+.board{background:#1f2120;color:#f3ecdc;border-radius:14px;padding:22px;border:6px solid #8a5a2b}
+.board h3{color:#eab83e;margin-bottom:10px}
+.board div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #4a4d4b}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px}
+.cats button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 14px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cat{margin:22px 0 8px;font-size:28px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item b{flex:1;font-weight:500}
+.price{font-weight:700;min-width:48px;text-align:right}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--ink);background:none;cursor:pointer;font-size:18px;line-height:1}
+.qty button.add{width:auto;border-radius:8px;padding:0 14px;background:var(--goldbg);border:0;font-weight:700;color:#1d1b18;font-size:15px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-weight:500}
+.opt input{width:auto;margin-top:4px}
+.opt small{display:block;color:var(--mute);font-weight:400}
+.tot{display:flex;justify-content:space-between;padding:4px 0}
+.tot.big{font:800 22px 'Bricolage Grotesque',serif;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px}
+.msg{padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin:12px 0}
+.msg.bad{border-color:var(--bad);color:var(--bad)}
+.steps{display:flex;gap:6px;margin:16px 0}
+.steps div{flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:500;font-size:14px}
+.steps div.on{background:var(--goldbg);color:#1d1b18;border-color:var(--goldbg);font-weight:700}
+.orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line)}
+.tag.paid{background:var(--ok);color:#fff}
+.tag.due{background:var(--bad);color:#fff}
+footer{background:#1f2120;color:#d9d2c1;padding:32px 16px 24px;margin-top:20px}
+footer a{color:#eab83e;text-decoration:none}footer h3{color:#f3ecdc;font-size:18px;margin-bottom:8px}footer p{margin:0;color:#b9b2a2}
+.fg{max-width:1040px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}.cp{max-width:1040px;margin:22px auto 0!important;font-size:13px;border-top:1px solid #3a3e3c;padding-top:14px}
+.mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--goldbg);font-style:normal;margin-right:8px;font-size:18px;vertical-align:middle}
+.hero2{background:radial-gradient(circle at 85% 10%,#3a3320,#1f2120 60%);color:#f3ecdc;border-radius:20px;padding:44px 32px;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
+.hero2 h1{font-size:clamp(34px,6vw,62px);font-weight:800;letter-spacing:-.02em}.hero2 p{color:#c9c2b2;font-size:18px;max-width:46ch}
+.hero2 .board{background:#17191a;border-color:#8a5a2b;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero2 .btn.alt{border-color:#f3ecdc;color:#f3ecdc}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.perks .card{box-shadow:0 2px 10px rgba(0,0,0,.06)}.perks h3{font-size:19px;margin-bottom:4px}.perks p{margin:0;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0 26px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;text-decoration:none;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.05)}.tile span{display:block;font-size:30px;margin-bottom:4px}.tile:hover{border-color:var(--goldbg)}
+h1.pt{font-size:clamp(28px,4vw,40px);margin-bottom:4px}.sec{font-size:clamp(24px,3.5vw,32px);margin:28px 0 4px}
+.mg{display:grid;grid-template-columns:1fr;gap:0 36px}
+.card{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+@media(min-width:900px){.mg{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.hero2{padding:28px 20px;grid-template-columns:1fr}.perks,.fg{grid-template-columns:1fr}.bar{padding:8px 14px}.logo{font-size:17px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;flex-wrap:nowrap;gap:0}
+nav a{font-size:13px;padding:8px 10px;text-align:center}.fab{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:16px;text-align:center}main{padding-bottom:120px}.btn{padding:13px 20px}input,select,textarea{font-size:16px}.cats{margin:0 -16px;padding-left:16px;padding-right:16px}}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:1fr}.item{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="logo" href="#home"><i class="mark">☕</i>Highway <span>Espresso</span> Cafe</a>
+<nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<footer><div class="fg"><div><h3>Highway Espresso Cafe</h3><p>One cup at a time. Chai, snacks, burgers, pizza, momos and more.</p></div><div><h3>Order</h3><p><a href="#menu">Menu</a><br><a href="#cart">Cart</a></p></div><div><h3>Contact</h3><p><a href="tel:7823059581">78230 59581</a><br>Free delivery within 1 km</p></div></div><p class="cp">© Highway Espresso Cafe</p></footer>
+
+<script>
+// ---- Owner settings: change these ----
+const CFG={name:'Highway Espresso Cafe',phone:'7823059581',wa:'917823059581'};
+
+const MENU=[
+['Chai & Quick Bites','Chai|10,Full Chai|20,Coffee|15,Vadapav|25'],
+['Burger','Aloo Tikki Burger|89,Veg Burger|99,Spicy Burger|109,Mexican Burger|119,Veg Cheese Burger|129,Dabble Cheese Burger|139,Paneer Burger|149'],
+['Sandwich','Kachha Sandwich|79,Veg Sandwich|89,Masala Sandwich|99,Mexican Sandwich|109,Masala Cheese Sandwich|119,Veg Cheese Sandwich|129,Corn Cheese Sandwich|139,3 in 1 Sandwich|149'],
+['Pizza','Sweet Corn Pizza|149,Mushroom Corn Pizza|159,Margherita Pizza|159,Mix Veggie Pizza|169,Mexican Pizza|179,Tandoori Veggie Pizza|189,Paneer Pizza|199'],
+['Pasta','Mexican Pasta|129,Red Pasta|139,White Sauce Pasta|149,Mac and Cheese Pasta|159'],
+['Nachos','Classic Nachos|79,Veg Nachos|99,Mexican Nachos|109,Cheese Loaded Nachos|119'],
+['Fries','Classic Salted Fries|99,Chatpata Fries|109,Peri Peri Fries|119,Cheese Loaded Fries|129,Cheese Jalapeno Fries|139'],
+['Garlic Bread','Plain Garlic Bread|99,Cheese Garlic Bread|109,Exotic Garlic Bread|119'],
+['Tornado','Tandoori Tornado|89,Spicy Masala Tornado|99,Full Loaded Tornado|109'],
+['Maggie','Masala Maggie|79,Masala Cheese Maggie|89,Veg Maggie|99,Sezwan Maggie|99,Spicy Mix Maggie|109,Veg Cheese Maggie|119,Corn Cheese Maggie|129'],
+['Rolls','Veg Roll|89,Tandoor Roll|99,Sezwan Roll|99,Veg Cheese Roll|109,Spicy Mix Roll|109,Paneer Roll|119,Paneer Cheese Roll|129'],
+['Momos (half, 5 pc)','Veg Momos|79|89|99,Soya Momos|89|99|109,Paneer Momos|99|109|119,Paneer Tikka Momos|109|119|129,Corn Cheese Momos|119|129|139'],
+['Bun Maska','Bun Maska|25'],
+['Coffee','Cold Coffee|89,Chocolate Cold Coffee|99,Thick Cold Coffee|109,Hazelnut Cold Coffee|119'],
+['Shakes','Dark Chocolate Shake|99,Chocolate Shake|109,Oreo Shake|109,Kit Kat Shake|109,Nutella Shake|119'],
+['Mojito','Classic Berry Mojito|79,Lychee Mojito|79,Orange Mojito|79,Blue Berry Mojito|89,Red Wine Mojito|89,Raspberry Mojito|99,Blue Curacao Mojito|109'],
+['Add on','Extra Sezwan|19,Extra Cheese|29']
+];
+const ITEMS={},CATS=[];
+MENU.forEach(([c,s],ci)=>{const list=[];s.split(',').forEach((e,i)=>{const p=e.split('|');
+ if(p.length>2){['Steam','Fried','Kurkure'].forEach((v,k)=>{const id=`${ci}-${i}-${k}`;const it={id,name:`${p[0]} (${v})`,price:+p[k+1]};ITEMS[id]=it;list.push(it)})}
+ else{const id=`${ci}-${i}`;const it={id,name:p[0],price:+p[1]};ITEMS[id]=it;list.push(it)}});CATS.push({name:c,list})});
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart={},db=null,isOwner=false,cat='All',unsub=null;
+try{cart=JSON.parse(localStorage.getItem('he-cart2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('he-cart2',JSON.stringify(cart))}catch(e){}};
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+(ITEMS[k]?ITEMS[k].price*q:0),0);
+const lastId=()=>{try{return localStorage.getItem('he-last')||''}catch(e){return''}};
+const PAGES=[['home','Home'],['menu','Menu'],['cart','Cart']];
+const STAT=['new','preparing','ready','done'],STL={new:'Received',preparing:'Preparing',ready:'Ready',done:'Completed'};
+
+function nav(p){$('#nav').innerHTML=PAGES.map(([h,l])=>`<a href="#${h}" ${h===p?'aria-current="page"':''}>${l}${h==='cart'&&count()?` (${count()})`:''}</a>`).join('')}
+function route(){if(unsub){unsub();unsub=null}
+ let p=(location.hash||'#home').slice(1);if(!PAGES.some(x=>x[0]===p))p='home';nav(p);({home,menu,cart:cartPage})[p]();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function home(){
+ const feat=['Chai|10','Full Chai|20','Coffee|15','Vadapav|25','Veg Momos (Steam)|79','Paneer Pizza|199'];
+ const ico={'Chai & Quick Bites':'☕','Burger':'🍔','Sandwich':'🥪','Pizza':'🍕','Pasta':'🍝','Nachos':'🌮','Fries':'🍟','Garlic Bread':'🥖','Tornado':'🥔','Maggie':'🍜','Rolls':'🌯','Momos (half, 5 pc)':'🥟','Bun Maska':'🍞','Coffee':'🧋','Shakes':'🥤','Mojito':'🍹','Add on':'➕'};
+ $('#app').innerHTML=`<section class="hero2"><div><h1>Fresh chai, hot snacks, and everything in between.</h1><p>From a ₹10 chai to a loaded paneer pizza. Pick your items and send your order straight to the cafe on WhatsApp.</p><div class="row"><a class="btn" href="#menu">Order now</a><a class="btn alt" href="tel:${CFG.phone}">Call us</a></div></div><div class="board"><h3>Popular right now</h3>${feat.map(f=>{const[n,p]=f.split('|');return`<div><span>${n}</span><b>₹${p}</b></div>`}).join('')}</div></section>
+ <section class="perks"><div class="card"><h3>Free delivery</h3><p>Within 1 km of the cafe.</p></div><div class="card"><h3>Order on WhatsApp</h3><p>Your order goes straight to the cafe.</p></div><div class="card"><h3>Fresh and fast</h3><p>Made to order, hot and ready.</p></div></section>
+ <h2 class="sec">Browse by category</h2><div class="tiles">${CATS.map(c=>`<a class="tile" href="#menu" data-c="${esc(c.name)}"><span>${ico[c.name]||'🍽'}</span>${esc(c.name.replace(' (half, 5 pc)',''))}</a>`).join('')}</div>
+ <div class="card"><h2>Visit or call</h2><p>Dine in, pick up, or get it delivered. Call us on <a href="tel:${CFG.phone}"><b>${CFG.phone.slice(0,5)} ${CFG.phone.slice(5)}</b></a>.</p></div>`;
+ document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cat=t.dataset.c});return;
+ const feat0=['x|1'];
+ $('#app').innerHTML=`<section class="hero"><div><h1>One cup at a time. Hot food, all day.</h1>
+ <p>Burgers, pizza, momos, Maggie, shakes and mojitos from your neighbourhood stop on the highway. Order here and we start cooking right away.</p>
+ <div class="row"><a class="btn" href="#menu">Order now</a><a class="btn alt" href="tel:${CFG.phone}">Call ${CFG.phone.slice(0,5)} ${CFG.phone.slice(5)}</a></div></div>
+ <div class="board"><h3>Today's favourites</h3>${feat.map(f=>{const[n,p]=f.split('|');return`<div><span>${n}</span><b>₹${p}</b></div>`}).join('')}</div></section>
+ <section class="grid2" style="margin-top:30px"><div class="card"><h2>How ordering works</h2>
+ <p>Pick your food from the menu, check your cart, choose delivery, pickup or dine-in, and pay by UPI or cash. Then follow your order from received to ready on the Track order page.</p></div>
+ <div class="card"><h2>Free delivery</h2><p>Within 1 km of the cafe. Menu has ${Object.keys(ITEMS).length} items across ${CATS.length} sections, from a ₹25 bun maska to a ₹199 paneer pizza.</p></div></section>`}
+
+function menu(){
+ const tabs=['All',...CATS.map(c=>c.name)];
+ $('#app').innerHTML=`<h1 class="pt">Menu</h1><input id="q" type="search" placeholder="Search the menu" aria-label="Search the menu" style="max-width:420px;margin:10px 0"><div class="cats" role="group" aria-label="Sections">${tabs.map(t=>`<button aria-pressed="${t===cat}" data-c="${esc(t)}">${esc(t)}</button>`).join('')}</div><div id="list"></div>
+ <a class="btn fab" href="#cart" id="fab"></a>`;
+ document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;menu()});
+ const dr=()=>{const q=($('#q').value||'').toLowerCase();$('#list').innerHTML=CATS.filter(c=>cat==='All'||c.name===cat).map(c=>{const l=c.list.filter(it=>it.name.toLowerCase().includes(q));return l.length?`<h2 class="cat">${esc(c.name)}</h2><div class="mg">`+l.map(it=>`<div class="item"><b>${esc(it.name)}</b><span class="price">₹${it.price}</span><span class="qty" data-id="${it.id}"></span></div>`).join('')+'</div>':''}).join('')||'<div class="msg">No items match your search.</div>';document.querySelectorAll('.qty').forEach(drawQty)};
+ $('#q').oninput=dr;dr();fab()}
+function drawQty(el){const id=el.dataset.id,q=cart[id]||0;
+ el.innerHTML=q?`<button aria-label="Remove one">−</button><b>${q}</b><button aria-label="Add one">+</button>`:`<button class="add">Add</button>`;
+ const bs=el.querySelectorAll('button');bs[0].onclick=()=>{q?chg(id,-1):chg(id,1);drawQty(el)};if(bs[1])bs[1].onclick=()=>{chg(id,1);drawQty(el)}}
+function chg(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];save();nav('menu');fab()}
+function fab(){const f=$('#fab');if(!f)return;f.style.display=count()?'':'none';f.textContent=`View cart · ${count()} items · ₹${total()}`}
+
+function cartPage(){
+ const ks=Object.keys(cart).filter(k=>ITEMS[k]);
+ if(!ks.length){$('#app').innerHTML=`<h1>Your cart</h1><div class="msg">Your cart is empty. Add something from the menu.</div><a class="btn" href="#menu">Browse menu</a>`;return}
+ $('#app').innerHTML=`<h1 class="pt">Your cart</h1><div class="grid2"><div class="card" id="lines"></div><form class="card" id="f">
+ <h2>Checkout</h2><label for="nm">Name</label><input id="nm" required autocomplete="name">
+ <label for="ph">Phone</label><input id="ph" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="tel">
+ <label for="md">Order type</label><select id="md"><option value="Delivery">Delivery (free within 1 km)</option><option value="Pickup">Pickup from cafe</option><option value="Dine-in">Dine-in</option></select>
+ <label for="ad" id="adl">Delivery address</label><textarea id="ad" rows="2" required></textarea>
+ <div class="tot big"><span>Total</span><span id="tt"></span></div>
+ <button class="btn" style="width:100%;margin-top:14px" id="go">Send order on WhatsApp</button><div id="res"></div></form></div>`;
+ const draw=()=>{const k2=Object.keys(cart).filter(k=>ITEMS[k]);if(!k2.length)return cartPage();
+  $('#lines').innerHTML=k2.map(k=>`<div class="item"><b>${esc(ITEMS[k].name)}</b><span class="qty" data-id="${k}"></span><span class="price">₹${ITEMS[k].price*cart[k]}</span></div>`).join('')+`<div class="tot"><span>Delivery</span><span>Free</span></div>`;
+  document.querySelectorAll('#lines .qty').forEach(el=>{const id=el.dataset.id;el.innerHTML=`<button aria-label="Remove one">−</button><b>${cart[id]}</b><button aria-label="Add one">+</button>`;const b=el.querySelectorAll('button');b[0].onclick=()=>{chg(id,-1);draw()};b[1].onclick=()=>{chg(id,1);draw()}});
+  $('#tt').textContent='₹'+total()};draw();
+ $('#md').onchange=e=>{const d=e.target.value==='Delivery';$('#ad').required=d;$('#ad').style.display=d?'':'none';$('#adl').textContent=d?'Delivery address':e.target.value==='Dine-in'?'Table number':'Notes';if(!d){$('#ad').style.display='';$('#ad').rows=1}};
+ $('#f').onsubmit=async e=>{e.preventDefault();$('#go').disabled=true;await place()}}
+
+async function place(){
+ const id='HE'+Math.floor(1000+Math.random()*9000),md=$('#md').value,note=$('#ad').value.trim(),t=total();
+ const lines=Object.keys(cart).filter(k=>ITEMS[k]).map(k=>`${cart[k]} x ${ITEMS[k].name} - Rs ${ITEMS[k].price*cart[k]}`);
+ const msg=`*New order ${id}*\n${lines.join('\n')}\n*Total: Rs ${t}*\n${md}${md==='Delivery'?' address':md==='Dine-in'?' table':' note'}: ${note}\nName: ${$('#nm').value.trim()}\nPhone: ${$('#ph').value.trim()}`;
+ const url=`https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}`;
+ cart={};save();nav('cart');
+ $('#app').innerHTML=`<h1 class="pt">Almost done</h1><div class="card"><p><b>Order ${id}</b> · ₹${t} · ${esc(md)}</p><p>Tap the button to send your order to the cafe on WhatsApp. The cafe will confirm it there.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">Send order on WhatsApp</a><a class="btn alt" href="#menu">Back to menu</a></div></div>`;
+ try{window.open(url,'_blank','noopener')}catch(e){}
+}
+async function placeOld(){
+ const id='HE'+Math.floor(1000+Math.random()*9000),pay=document.querySelector('[name=pay]:checked').value;
+ const items=Object.keys(cart).filter(k=>ITEMS[k]).map(k=>({n:ITEMS[k].name,q:cart[k],p:ITEMS[k].price}));
+ const o={id,items,total:total(),name:$('#nm').value.trim(),phone:$('#ph').value.trim(),mode:$('#md').value,note:$('#ad').value.trim(),pay,paid:false,status:'new',ts:Date.now()};
+ let saved=false;
+ if(db){try{await db.doc('orders/'+id).set(o);saved=true}catch(e){}}
+ try{localStorage.setItem('he-last',id)}catch(e){}
+ const txt=`New order ${id}%0A`+items.map(i=>`${i.q} x ${i.n}`).join('%0A')+`%0ATotal: Rs ${o.total}%0A${o.mode}: ${encodeURIComponent(o.note)}%0A${encodeURIComponent(o.name)} ${o.phone}%0APayment: ${pay}`;
+ 
+ cart={};save();nav('cart');
+ $('#app').innerHTML=`<h1>${saved?'Order placed':'One more step'}</h1><div class="card"><p><b>Order ${id}</b> · ₹${o.total} · ${esc(o.mode)}</p>
+ ${saved?`<p>The kitchen has your order. Track it any time on the Track order page.</p>`:`<div class="msg bad">Online order sending isn't available for you right now. Send the order on WhatsApp so the cafe receives it.</div>`}
+ <div class="row"><span class="tag">Pay ${pay==='UPI'?'by UPI':'cash'} ${o.mode==='Delivery'?'on delivery':o.mode==='Pickup'?'at pickup':'at your table'}</span>
+ <a class="btn ${saved?'alt':''}" target="_blank" rel="noopener" href="https://wa.me/${CFG.wa}?text=${txt}">Send on WhatsApp</a>
+ ${saved?`<a class="btn alt" href="#track">Track order</a>`:''}</div>
+ <p style="color:var(--mute)">No online payment needed. Pay at the cafe or on delivery, and we'll mark your order as paid.</p></div>`}
+
+function stepper(s){const i=STAT.indexOf(s);return`<div class="steps">${STAT.map((x,k)=>`<div class="${k<=i?'on':''}">${STL[x]}</div>`).join('')}</div>`}
+function track(){
+ $('#app').innerHTML=`<h1>Track your order</h1><div class="card"><label for="oid">Order number</label><div class="row" style="margin-top:0"><input id="oid" style="max-width:220px" value="${esc(lastId())}" placeholder="e.g. HE1234"><button class="btn" id="tg">Check status</button></div></div><div id="st"></div>`;
+ const go=()=>{if(unsub){unsub();unsub=null}const id=$('#oid').value.trim().toUpperCase();if(!id)return;
+  if(!db){$('#st').innerHTML=`<div class="msg bad">Live tracking isn't available here. Call the cafe on ${CFG.phone}.</div>`;return}
+  const tm=setTimeout(()=>{$('#st').innerHTML=`<div class="msg bad">No answer yet. Check the number or call ${CFG.phone}.</div>`},10000);
+  unsub=db.doc('orders/'+id).onSnapshot(s=>{clearTimeout(tm);if(!s.exists){$('#st').innerHTML=`<div class="msg bad">No order found with that number.</div>`;return}
+   const o=s.data();$('#st').innerHTML=`<div class="card" style="margin-top:16px"><h2>${esc(o.id)} · ₹${o.total}</h2>${stepper(o.status)}<p>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p><span class="tag ${o.paid?'paid':'due'}">${o.paid?'Paid':'Payment due ('+esc(o.pay)+')'}</span></div>`},()=>{clearTimeout(tm);$('#st').innerHTML=`<div class="msg bad">Couldn't load this order.</div>`})};
+ $('#tg').onclick=go;if(lastId())go()}
+
+function kitchen(){
+ $('#app').innerHTML=`<h1>Kitchen</h1><div id="k"><div class="msg">Checking access…</div></div>`;
+ if(!isOwner){$('#k').innerHTML=`<div class="msg bad">This screen is for the cafe owner. Open the page signed in as the owner.</div>`;return}
+ if(!db){$('#k').innerHTML=`<div class="msg bad">Order storage isn't connected.</div>`;return}
+ unsub=db.collection('orders').onSnapshot(snap=>{
+  const os=snap.docs.map(d=>d.data()).filter(o=>o.status!=='done').sort((a,b)=>a.ts-b.ts);
+  $('#k').innerHTML=os.length?`<div class="orders">${os.map(o=>`<div class="card"><h3>${esc(o.id)} <span class="tag">${STL[o.status]}</span></h3>
+  <p style="margin:8px 0">${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p>
+  <p><b>₹${o.total}</b> · ${esc(o.mode)}: ${esc(o.note||'-')}<br>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+  <span class="tag ${o.paid?'paid':'due'}">${o.paid?'Paid':'Due · '+esc(o.pay)}</span>
+  <div class="row"><button class="btn" data-a="next" data-id="${esc(o.id)}">${o.status==='new'?'Start preparing':o.status==='preparing'?'Mark ready':'Complete'}</button>${o.paid?'':`<button class="btn alt" data-a="paid" data-id="${esc(o.id)}">Mark paid</button>`}</div></div>`).join('')}</div>`:`<div class="msg">No open orders. New orders appear here automatically.</div>`;
+  document.querySelectorAll('#k button').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.id);if(!o)return;
+   const patch=b.dataset.a==='paid'?{paid:true}:{status:STAT[STAT.indexOf(o.status)+1]};
+   db.doc('orders/'+o.id).update(patch).catch(()=>{$('#k').insertAdjacentHTML('afterbegin','<div class="msg bad">Update failed. Try again.</div>')})})},
+  ()=>{$('#k').innerHTML=`<div class="msg bad">Couldn't load orders.</div>`})}
+
+route();
+(async()=>{try{const u=await claude.use('user');isOwner=(await u?.isOwner())??false}catch(e){}
+ try{db=await claude.use('db')}catch(e){}
+ if((location.hash||'')==='#kitchen')route()})();
+</script>
+</body>
+</html>
