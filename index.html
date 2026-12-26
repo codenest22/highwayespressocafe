@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Highway Espresso Cafe</title>
-<meta name="claude:search" content="Online menu and ordering site for Highway Espresso Cafe, a small cafe serving burgers, pizza, momos, Maggie, shakes, mojitos and coffee. Customers browse the menu with chai, vadapav and snacks, build a cart, and send the order to the cafe on WhatsApp. Chalkboard and gold look.">
+<meta name="claude:search" content="Online menu and ordering site for Highway Espresso Cafe, a small cafe serving burgers, pizza, momos, Maggie, shakes, mojitos and coffee. Customers browse the menu with chai, vadapav and snacks, build a cart. The cafe receives orders live and the owner manages them on a dashboard. Chalkboard and gold look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap">
 <style>
@@ -86,6 +86,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1p
 nav a{font-size:13px;padding:8px 10px;text-align:center}.fab{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:16px;text-align:center}main{padding-bottom:120px}.btn{padding:13px 20px}input,select,textarea{font-size:16px}.cats{margin:0 -16px;padding-left:16px;padding-right:16px}}
 @media(max-width:760px){.hero,.grid2{grid-template-columns:1fr}.item{flex-wrap:wrap}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.96)}}
+.chipb{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;margin:3px;cursor:pointer}.chipb[aria-pressed=true]{background:var(--bad);color:#fff;border-color:var(--bad);text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -94,11 +95,16 @@ nav a{font-size:13px;padding:8px 10px;text-align:center}.fab{bottom:calc(74px + 
 <nav id="nav"></nav>
 </div></header>
 <main id="app"></main>
-<footer><div class="fg"><div><h3>Highway Espresso Cafe</h3><p>One cup at a time. Chai, snacks, burgers, pizza, momos and more.</p></div><div><h3>Order</h3><p><a href="#menu">Menu</a><br><a href="#cart">Cart</a></p></div><div><h3>Contact</h3><p><a href="tel:7823059581">78230 59581</a><br>Free delivery within 1 km</p></div></div><p class="cp">© Highway Espresso Cafe</p></footer>
+<footer><div class="fg"><div><h3>Highway Espresso Cafe</h3><p>One cup at a time. Chai, snacks, burgers, pizza, momos and more.</p></div><div><h3>Order</h3><p><a href="#menu">Menu</a><br><a href="#cart">Cart</a><br><a href="#track">Track your order</a></p></div><div><h3>Contact</h3><p><a href="tel:7823059581">78230 59581</a><br>Free delivery within 1 km</p></div></div><p class="cp">© Highway Espresso Cafe</p></footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 // ---- Owner settings: change these ----
-const CFG={name:'Highway Espresso Cafe',phone:'7823059581',wa:'917823059581'};
+const CFG={name:'Highway Espresso Cafe',phone:'7823059581'};
+// Paste your Firebase web config here (see SETUP.md). Leave empty for demo mode.
+const FB={apiKey:'AIzaSyALDvO1D3jsZRELNf3DG7AmB109ypXTOa4',authDomain:'espresso-ad9f2.firebaseapp.com',projectId:'espresso-ad9f2',appId:'1:373472267791:web:e5fdc533e2c8e3b69c1d7a'};
 
 const MENU=[
 ['Chai & Quick Bites','Chai|10,Full Chai|20,Coffee|15,Vadapav|25'],
@@ -131,30 +137,22 @@ const save=()=>{try{localStorage.setItem('he-cart2',JSON.stringify(cart))}catch(
 const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+(ITEMS[k]?ITEMS[k].price*q:0),0);
 const lastId=()=>{try{return localStorage.getItem('he-last')||''}catch(e){return''}};
-const PAGES=[['home','Home'],['menu','Menu'],['cart','Cart']];
+const PAGES=[['home','Home'],['menu','Menu'],['cart','Cart'],['track','Track'],['owner','Owner']];
 const STAT=['new','preparing','ready','done'],STL={new:'Received',preparing:'Preparing',ready:'Ready',done:'Completed'};
 
 function nav(p){$('#nav').innerHTML=PAGES.map(([h,l])=>`<a href="#${h}" ${h===p?'aria-current="page"':''}>${l}${h==='cart'&&count()?` (${count()})`:''}</a>`).join('')}
-function route(){if(unsub){unsub();unsub=null}
- let p=(location.hash||'#home').slice(1);if(!PAGES.some(x=>x[0]===p))p='home';nav(p);({home,menu,cart:cartPage})[p]();window.scrollTo(0,0)}
+function route(){unsubs.forEach(f=>{try{f&&f()}catch(e){}});unsubs=[];
+ let p=(location.hash||'#home').slice(1);if(!PAGES.some(x=>x[0]===p))p='home';nav(p);({home,menu,cart:cartPage,track,owner})[p]();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 function home(){
  const feat=['Chai|10','Full Chai|20','Coffee|15','Vadapav|25','Veg Momos (Steam)|79','Paneer Pizza|199'];
  const ico={'Chai & Quick Bites':'☕','Burger':'🍔','Sandwich':'🥪','Pizza':'🍕','Pasta':'🍝','Nachos':'🌮','Fries':'🍟','Garlic Bread':'🥖','Tornado':'🥔','Maggie':'🍜','Rolls':'🌯','Momos (half, 5 pc)':'🥟','Bun Maska':'🍞','Coffee':'🧋','Shakes':'🥤','Mojito':'🍹','Add on':'➕'};
- $('#app').innerHTML=`<section class="hero2"><div><h1>Fresh chai, hot snacks, and everything in between.</h1><p>From a ₹10 chai to a loaded paneer pizza. Pick your items and send your order straight to the cafe on WhatsApp.</p><div class="row"><a class="btn" href="#menu">Order now</a><a class="btn alt" href="tel:${CFG.phone}">Call us</a></div></div><div class="board"><h3>Popular right now</h3>${feat.map(f=>{const[n,p]=f.split('|');return`<div><span>${n}</span><b>₹${p}</b></div>`}).join('')}</div></section>
- <section class="perks"><div class="card"><h3>Free delivery</h3><p>Within 1 km of the cafe.</p></div><div class="card"><h3>Order on WhatsApp</h3><p>Your order goes straight to the cafe.</p></div><div class="card"><h3>Fresh and fast</h3><p>Made to order, hot and ready.</p></div></section>
+ $('#app').innerHTML=`<section class="hero2"><div><h1>Fresh chai, hot snacks, and everything in between.</h1><p>From a ₹10 chai to a loaded paneer pizza. Pick your items, place your order here, and watch it progress live.</p><div class="row"><a class="btn" href="#menu">Order now</a><a class="btn alt" href="tel:${CFG.phone}">Call us</a></div></div><div class="board"><h3>Popular right now</h3>${feat.map(f=>{const[n,p]=f.split('|');return`<div><span>${n}</span><b>₹${p}</b></div>`}).join('')}</div></section>
+ <section class="perks"><div class="card"><h3>Free delivery</h3><p>Within 1 km of the cafe.</p></div><div class="card"><h3>Instant ordering</h3><p>Your order reaches the cafe the moment you place it.</p></div><div class="card"><h3>Live tracking</h3><p>See when your order is being made and when it's ready.</p></div></section>
  <h2 class="sec">Browse by category</h2><div class="tiles">${CATS.map(c=>`<a class="tile" href="#menu" data-c="${esc(c.name)}"><span>${ico[c.name]||'🍽'}</span>${esc(c.name.replace(' (half, 5 pc)',''))}</a>`).join('')}</div>
  <div class="card"><h2>Visit or call</h2><p>Dine in, pick up, or get it delivered. Call us on <a href="tel:${CFG.phone}"><b>${CFG.phone.slice(0,5)} ${CFG.phone.slice(5)}</b></a>.</p></div>`;
- document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cat=t.dataset.c});return;
- const feat0=['x|1'];
- $('#app').innerHTML=`<section class="hero"><div><h1>One cup at a time. Hot food, all day.</h1>
- <p>Burgers, pizza, momos, Maggie, shakes and mojitos from your neighbourhood stop on the highway. Order here and we start cooking right away.</p>
- <div class="row"><a class="btn" href="#menu">Order now</a><a class="btn alt" href="tel:${CFG.phone}">Call ${CFG.phone.slice(0,5)} ${CFG.phone.slice(5)}</a></div></div>
- <div class="board"><h3>Today's favourites</h3>${feat.map(f=>{const[n,p]=f.split('|');return`<div><span>${n}</span><b>₹${p}</b></div>`}).join('')}</div></section>
- <section class="grid2" style="margin-top:30px"><div class="card"><h2>How ordering works</h2>
- <p>Pick your food from the menu, check your cart, choose delivery, pickup or dine-in, and pay by UPI or cash. Then follow your order from received to ready on the Track order page.</p></div>
- <div class="card"><h2>Free delivery</h2><p>Within 1 km of the cafe. Menu has ${Object.keys(ITEMS).length} items across ${CATS.length} sections, from a ₹25 bun maska to a ₹199 paneer pizza.</p></div></section>`}
+ document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cat=t.dataset.c});}
 
 function menu(){
  const tabs=['All',...CATS.map(c=>c.name)];
@@ -163,7 +161,7 @@ function menu(){
  document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;menu()});
  const dr=()=>{const q=($('#q').value||'').toLowerCase();$('#list').innerHTML=CATS.filter(c=>cat==='All'||c.name===cat).map(c=>{const l=c.list.filter(it=>it.name.toLowerCase().includes(q));return l.length?`<h2 class="cat">${esc(c.name)}</h2><div class="mg">`+l.map(it=>`<div class="item"><b>${esc(it.name)}</b><span class="price">₹${it.price}</span><span class="qty" data-id="${it.id}"></span></div>`).join('')+'</div>':''}).join('')||'<div class="msg">No items match your search.</div>';document.querySelectorAll('.qty').forEach(drawQty)};
  $('#q').oninput=dr;dr();fab()}
-function drawQty(el){const id=el.dataset.id,q=cart[id]||0;
+function drawQty(el){const id=el.dataset.id,q=cart[id]||0;if(OFF.includes(id)){el.innerHTML='<span class="tag">Sold out</span>';return}
  el.innerHTML=q?`<button aria-label="Remove one">−</button><b>${q}</b><button aria-label="Add one">+</button>`:`<button class="add">Add</button>`;
  const bs=el.querySelectorAll('button');bs[0].onclick=()=>{q?chg(id,-1):chg(id,1);drawQty(el)};if(bs[1])bs[1].onclick=()=>{chg(id,1);drawQty(el)}}
 function chg(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];save();nav('menu');fab()}
@@ -178,7 +176,7 @@ function cartPage(){
  <label for="md">Order type</label><select id="md"><option value="Delivery">Delivery (free within 1 km)</option><option value="Pickup">Pickup from cafe</option><option value="Dine-in">Dine-in</option></select>
  <label for="ad" id="adl">Delivery address</label><textarea id="ad" rows="2" required></textarea>
  <div class="tot big"><span>Total</span><span id="tt"></span></div>
- <button class="btn" style="width:100%;margin-top:14px" id="go">Send order on WhatsApp</button><div id="res"></div></form></div>`;
+ <button class="btn" style="width:100%;margin-top:14px" id="go">Place order</button><div id="res"></div></form></div>`;
  const draw=()=>{const k2=Object.keys(cart).filter(k=>ITEMS[k]);if(!k2.length)return cartPage();
   $('#lines').innerHTML=k2.map(k=>`<div class="item"><b>${esc(ITEMS[k].name)}</b><span class="qty" data-id="${k}"></span><span class="price">₹${ITEMS[k].price*cart[k]}</span></div>`).join('')+`<div class="tot"><span>Delivery</span><span>Free</span></div>`;
   document.querySelectorAll('#lines .qty').forEach(el=>{const id=el.dataset.id;el.innerHTML=`<button aria-label="Remove one">−</button><b>${cart[id]}</b><button aria-label="Add one">+</button>`;const b=el.querySelectorAll('button');b[0].onclick=()=>{chg(id,-1);draw()};b[1].onclick=()=>{chg(id,1);draw()}});
@@ -186,62 +184,89 @@ function cartPage(){
  $('#md').onchange=e=>{const d=e.target.value==='Delivery';$('#ad').required=d;$('#ad').style.display=d?'':'none';$('#adl').textContent=d?'Delivery address':e.target.value==='Dine-in'?'Table number':'Notes';if(!d){$('#ad').style.display='';$('#ad').rows=1}};
  $('#f').onsubmit=async e=>{e.preventDefault();$('#go').disabled=true;await place()}}
 
+var unsubs=[],OFF=[],snd=true,actx=null;
+const LOC='he-orders',LOFF='he-off';
+const lget=()=>{try{return JSON.parse(localStorage.getItem(LOC)||'{}')}catch(e){return{}}};
+const bump=()=>dispatchEvent(new Event('he-local'));
+const lset=o=>{try{localStorage.setItem(LOC,JSON.stringify(o))}catch(e){}bump()};
+const lsub=fn=>{fn();const h=()=>fn();addEventListener('storage',h);addEventListener('he-local',h);return()=>{removeEventListener('storage',h);removeEventListener('he-local',h)}};
+let fs=null,fa=null;
+if(FB.apiKey&&window.firebase){firebase.initializeApp(FB);fs=firebase.firestore();fa=firebase.auth()}
+const LIVE=!!fs;
+const store=LIVE?{
+ add:o=>fs.collection('orders').doc(o.id).set(o),
+ all:cb=>fs.collection('orders').orderBy('ts','desc').limit(200).onSnapshot(s=>cb(s.docs.map(d=>d.data())),()=>cb(null)),
+ one:(id,cb)=>fs.collection('orders').doc(id).onSnapshot(s=>cb(s.exists?s.data():false),()=>cb(null)),
+ upd:(id,p)=>fs.collection('orders').doc(id).update(p),
+ off:cb=>fs.collection('config').doc('menu').onSnapshot(s=>cb(s.exists?(s.data().off||[]):[]),()=>{}),
+ setOff:a=>fs.collection('config').doc('menu').set({off:a})
+}:{
+ add:async o=>{const d=lget();d[o.id]=o;lset(d)},
+ all:cb=>lsub(()=>cb(Object.values(lget()).sort((a,b)=>b.ts-a.ts))),
+ one:(id,cb)=>lsub(()=>cb(lget()[id]||false)),
+ upd:async(id,p)=>{const d=lget();if(d[id]){Object.assign(d[id],p);lset(d)}},
+ off:cb=>lsub(()=>{try{cb(JSON.parse(localStorage.getItem(LOFF)||'[]'))}catch(e){cb([])}}),
+ setOff:async a=>{try{localStorage.setItem(LOFF,JSON.stringify(a))}catch(e){}bump()}
+};
+const AUTH={on:cb=>LIVE?fa.onAuthStateChanged(u=>cb(u?u.email:null)):(cb('demo'),()=>{}),in:(e,p)=>fa.signInWithEmailAndPassword(e,p),out:()=>fa.signOut()};
+const newId=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+const bad=t=>`<div class="msg bad">${t}</div>`;
+
 async function place(){
- const id='HE'+Math.floor(1000+Math.random()*9000),md=$('#md').value,note=$('#ad').value.trim(),t=total();
- const lines=Object.keys(cart).filter(k=>ITEMS[k]).map(k=>`${cart[k]} x ${ITEMS[k].name} - Rs ${ITEMS[k].price*cart[k]}`);
- const msg=`*New order ${id}*\n${lines.join('\n')}\n*Total: Rs ${t}*\n${md}${md==='Delivery'?' address':md==='Dine-in'?' table':' note'}: ${note}\nName: ${$('#nm').value.trim()}\nPhone: ${$('#ph').value.trim()}`;
- const url=`https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}`;
- cart={};save();nav('cart');
- $('#app').innerHTML=`<h1 class="pt">Almost done</h1><div class="card"><p><b>Order ${id}</b> · ₹${t} · ${esc(md)}</p><p>Tap the button to send your order to the cafe on WhatsApp. The cafe will confirm it there.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">Send order on WhatsApp</a><a class="btn alt" href="#menu">Back to menu</a></div></div>`;
- try{window.open(url,'_blank','noopener')}catch(e){}
-}
-async function placeOld(){
- const id='HE'+Math.floor(1000+Math.random()*9000),pay=document.querySelector('[name=pay]:checked').value;
+ const gone=Object.keys(cart).filter(k=>ITEMS[k]&&OFF.includes(k));
+ if(gone.length){$('#go').disabled=false;$('#res').innerHTML=bad('Sold out right now: '+gone.map(k=>esc(ITEMS[k].name)).join(', ')+'. Please remove it from your cart.');return}
  const items=Object.keys(cart).filter(k=>ITEMS[k]).map(k=>({n:ITEMS[k].name,q:cart[k],p:ITEMS[k].price}));
- const o={id,items,total:total(),name:$('#nm').value.trim(),phone:$('#ph').value.trim(),mode:$('#md').value,note:$('#ad').value.trim(),pay,paid:false,status:'new',ts:Date.now()};
- let saved=false;
- if(db){try{await db.doc('orders/'+id).set(o);saved=true}catch(e){}}
- try{localStorage.setItem('he-last',id)}catch(e){}
- const txt=`New order ${id}%0A`+items.map(i=>`${i.q} x ${i.n}`).join('%0A')+`%0ATotal: Rs ${o.total}%0A${o.mode}: ${encodeURIComponent(o.note)}%0A${encodeURIComponent(o.name)} ${o.phone}%0APayment: ${pay}`;
- 
+ const o={id:newId(),items,total:items.reduce((a,i)=>a+i.p*i.q,0),name:$('#nm').value.trim(),phone:$('#ph').value.trim(),mode:$('#md').value,note:$('#ad').value.trim(),status:'new',ts:Date.now()};
+ try{await store.add(o)}catch(e){$('#go').disabled=false;$('#res').innerHTML=bad(`Couldn't send your order. Check your connection and try again, or call ${CFG.phone}.`);return}
+ try{localStorage.setItem('he-last',o.id)}catch(e){}
  cart={};save();nav('cart');
- $('#app').innerHTML=`<h1>${saved?'Order placed':'One more step'}</h1><div class="card"><p><b>Order ${id}</b> · ₹${o.total} · ${esc(o.mode)}</p>
- ${saved?`<p>The kitchen has your order. Track it any time on the Track order page.</p>`:`<div class="msg bad">Online order sending isn't available for you right now. Send the order on WhatsApp so the cafe receives it.</div>`}
- <div class="row"><span class="tag">Pay ${pay==='UPI'?'by UPI':'cash'} ${o.mode==='Delivery'?'on delivery':o.mode==='Pickup'?'at pickup':'at your table'}</span>
- <a class="btn ${saved?'alt':''}" target="_blank" rel="noopener" href="https://wa.me/${CFG.wa}?text=${txt}">Send on WhatsApp</a>
- ${saved?`<a class="btn alt" href="#track">Track order</a>`:''}</div>
- <p style="color:var(--mute)">No online payment needed. Pay at the cafe or on delivery, and we'll mark your order as paid.</p></div>`}
+ $('#app').innerHTML=`<h1 class="pt">Order received</h1><div class="card"><p>Your order number is</p><h2 style="font-size:44px;letter-spacing:.08em;color:var(--gold)">${o.id}</h2><p><b>₹${o.total}</b> · ${esc(o.mode)}</p><p>The cafe has your order and will start preparing it. Note the number above to follow its progress.</p><div class="row"><a class="btn" href="#track">Track this order</a><a class="btn alt" href="#menu">Order more</a></div></div>`}
 
 function stepper(s){const i=STAT.indexOf(s);return`<div class="steps">${STAT.map((x,k)=>`<div class="${k<=i?'on':''}">${STL[x]}</div>`).join('')}</div>`}
 function track(){
- $('#app').innerHTML=`<h1>Track your order</h1><div class="card"><label for="oid">Order number</label><div class="row" style="margin-top:0"><input id="oid" style="max-width:220px" value="${esc(lastId())}" placeholder="e.g. HE1234"><button class="btn" id="tg">Check status</button></div></div><div id="st"></div>`;
- const go=()=>{if(unsub){unsub();unsub=null}const id=$('#oid').value.trim().toUpperCase();if(!id)return;
-  if(!db){$('#st').innerHTML=`<div class="msg bad">Live tracking isn't available here. Call the cafe on ${CFG.phone}.</div>`;return}
-  const tm=setTimeout(()=>{$('#st').innerHTML=`<div class="msg bad">No answer yet. Check the number or call ${CFG.phone}.</div>`},10000);
-  unsub=db.doc('orders/'+id).onSnapshot(s=>{clearTimeout(tm);if(!s.exists){$('#st').innerHTML=`<div class="msg bad">No order found with that number.</div>`;return}
-   const o=s.data();$('#st').innerHTML=`<div class="card" style="margin-top:16px"><h2>${esc(o.id)} · ₹${o.total}</h2>${stepper(o.status)}<p>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p><span class="tag ${o.paid?'paid':'due'}">${o.paid?'Paid':'Payment due ('+esc(o.pay)+')'}</span></div>`},()=>{clearTimeout(tm);$('#st').innerHTML=`<div class="msg bad">Couldn't load this order.</div>`})};
+ $('#app').innerHTML=`<h1 class="pt">Track your order</h1><div class="card"><label for="oid">Order number</label><div class="row" style="margin-top:0"><input id="oid" style="max-width:220px;text-transform:uppercase" value="${esc(lastId())}" placeholder="e.g. K7M2QX"><button class="btn" id="tg">Check status</button></div></div><div id="st"></div>`;
+ const go=()=>{unsubs.forEach(f=>f&&f());unsubs=[];const id=$('#oid').value.trim().toUpperCase();if(!id)return;
+  unsubs.push(store.one(id,o=>{
+   if(o===null)$('#st').innerHTML=bad("Couldn't load this order. Check your connection.");
+   else if(!o)$('#st').innerHTML=bad('No order found with that number.');
+   else $('#st').innerHTML=`<div class="card" style="margin-top:16px"><h2>${esc(o.id)} · ₹${o.total}</h2>${o.status==='cancelled'?bad('This order was cancelled. Please call the cafe.'):stepper(o.status)}<p>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p></div>`}))};
  $('#tg').onclick=go;if(lastId())go()}
 
-function kitchen(){
- $('#app').innerHTML=`<h1>Kitchen</h1><div id="k"><div class="msg">Checking access…</div></div>`;
- if(!isOwner){$('#k').innerHTML=`<div class="msg bad">This screen is for the cafe owner. Open the page signed in as the owner.</div>`;return}
- if(!db){$('#k').innerHTML=`<div class="msg bad">Order storage isn't connected.</div>`;return}
- unsub=db.collection('orders').onSnapshot(snap=>{
-  const os=snap.docs.map(d=>d.data()).filter(o=>o.status!=='done').sort((a,b)=>a.ts-b.ts);
-  $('#k').innerHTML=os.length?`<div class="orders">${os.map(o=>`<div class="card"><h3>${esc(o.id)} <span class="tag">${STL[o.status]}</span></h3>
-  <p style="margin:8px 0">${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p>
-  <p><b>₹${o.total}</b> · ${esc(o.mode)}: ${esc(o.note||'-')}<br>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
-  <span class="tag ${o.paid?'paid':'due'}">${o.paid?'Paid':'Due · '+esc(o.pay)}</span>
-  <div class="row"><button class="btn" data-a="next" data-id="${esc(o.id)}">${o.status==='new'?'Start preparing':o.status==='preparing'?'Mark ready':'Complete'}</button>${o.paid?'':`<button class="btn alt" data-a="paid" data-id="${esc(o.id)}">Mark paid</button>`}</div></div>`).join('')}</div>`:`<div class="msg">No open orders. New orders appear here automatically.</div>`;
-  document.querySelectorAll('#k button').forEach(b=>b.onclick=()=>{const o=os.find(x=>x.id===b.dataset.id);if(!o)return;
-   const patch=b.dataset.a==='paid'?{paid:true}:{status:STAT[STAT.indexOf(o.status)+1]};
-   db.doc('orders/'+o.id).update(patch).catch(()=>{$('#k').insertAdjacentHTML('afterbegin','<div class="msg bad">Update failed. Try again.</div>')})})},
-  ()=>{$('#k').innerHTML=`<div class="msg bad">Couldn't load orders.</div>`})}
+function owner(){
+ $('#app').innerHTML=`<h1 class="pt">Owner dashboard</h1><div id="o"><div class="msg">Loading…</div></div>`;
+ unsubs.push(AUTH.on(em=>{if(em)dash(em);else login()}))}
+function login(){
+ $('#o').innerHTML=`<form class="card" id="lf" style="max-width:420px"><h2>Owner sign in</h2><label for="le">Email</label><input id="le" type="email" required autocomplete="username"><label for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"><button class="btn" style="width:100%;margin-top:14px">Sign in</button><div id="le2"></div></form>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();try{await AUTH.in($('#le').value.trim(),$('#lp').value)}catch(x){$('#le2').innerHTML=bad('Wrong email or password.')}}}
 
+function dash(em){
+ unsubs=unsubs.slice(0,1);
+ let flt='Active',list=[],seen=null;
+ const FT=['Active','Completed','Cancelled','All'],actv=o=>['new','preparing','ready'].includes(o.status);
+ const NXT={new:['preparing','Start preparing'],preparing:['ready','Mark ready'],ready:['done','Complete']};
+ const tm=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ $('#o').innerHTML=`<div class="row" style="margin:0 0 14px;justify-content:space-between;align-items:center"><span class="tag">${LIVE?esc(em):'Demo mode: orders stay on this device only'}</span><span class="row" style="margin:0"><button class="btn alt" id="sn">Sound: on</button>${LIVE?'<button class="btn alt" id="so">Sign out</button>':''}</span></div><div class="perks" id="sum"></div><div class="cats" id="ft"></div><div class="orders" id="ol"></div><h2 class="sec">Menu availability</h2><p style="color:var(--mute)">Tap an item to mark it sold out. Customers can't order sold-out items.</p><div id="av"></div>`;
+ const beep=()=>{if(!snd)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();[0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.2;o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15)})}catch(e){}};
+ $('#sn').onclick=e=>{snd=!snd;e.target.textContent='Sound: '+(snd?'on':'off');if(snd)beep()};
+ if($('#so'))$('#so').onclick=()=>AUTH.out();
+ const draw=()=>{
+  const day=new Date().toDateString(),td=list.filter(o=>new Date(o.ts).toDateString()===day&&o.status!=='cancelled');
+  $('#sum').innerHTML=`<div class="card"><h3>${list.filter(actv).length}</h3><p>Open orders</p></div><div class="card"><h3>${td.length}</h3><p>Orders today</p></div><div class="card"><h3>₹${td.reduce((a,o)=>a+o.total,0)}</h3><p>Sales today</p></div>`;
+  $('#ft').innerHTML=FT.map(f=>`<button aria-pressed="${f===flt}" data-f="${f}">${f}</button>`).join('');
+  document.querySelectorAll('#ft button').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw()});
+  const v=list.filter(o=>flt==='Active'?actv(o):flt==='Completed'?o.status==='done':flt==='Cancelled'?o.status==='cancelled':true);
+  $('#ol').innerHTML=v.length?v.map(o=>`<div class="card"><h3>${esc(o.id)} <span class="tag">${o.status==='cancelled'?'Cancelled':STL[o.status]}</span></h3><p style="color:var(--mute);margin:2px 0 8px">${tm(o.ts)}</p><p style="margin:0 0 8px">${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}</p><p style="margin:0 0 10px"><b>₹${o.total}</b> · ${esc(o.mode)}${o.note?': '+esc(o.note):''}<br>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p><div class="row" style="margin:0">${NXT[o.status]?`<button class="btn" data-a="${NXT[o.status][0]}" data-id="${esc(o.id)}">${NXT[o.status][1]}</button>`:''}${actv(o)?`<button class="btn alt" data-a="cancelled" data-id="${esc(o.id)}">Cancel</button>`:''}</div></div>`).join(''):'<div class="msg">No orders here yet. New orders appear automatically.</div>';
+  document.querySelectorAll('#ol button').forEach(b=>b.onclick=()=>{b.disabled=true;Promise.resolve(store.upd(b.dataset.id,{status:b.dataset.a})).catch(()=>{b.disabled=false;$('#ol').insertAdjacentHTML('afterbegin',bad('Update failed. Try again.'))})})};
+ unsubs.push(store.all(a=>{
+  if(a===null){$('#ol').innerHTML=bad('Could not load orders. Check your sign-in and the Firestore rules.');return}
+  if(seen&&a.some(o=>!seen.has(o.id)&&o.status==='new'))beep();
+  seen=new Set(a.map(o=>o.id));list=a;draw()}));
+ const drawAv=()=>{$('#av').innerHTML=CATS.map(c=>`<h3 style="margin:14px 0 4px">${esc(c.name)}</h3>`+c.list.map(it=>`<button class="chipb" aria-pressed="${OFF.includes(it.id)}" data-id="${it.id}">${esc(it.name)}</button>`).join('')).join('');
+  document.querySelectorAll('.chipb').forEach(b=>b.onclick=()=>{const id=b.dataset.id;store.setOff(OFF.includes(id)?OFF.filter(x=>x!==id):[...OFF,id])})};
+ unsubs.push(store.off(a=>{OFF=a;drawAv()}))}
+
+store.off(a=>{const ch=JSON.stringify(a)!==JSON.stringify(OFF);OFF=a;if(ch&&location.hash==='#menu'&&$('#q')&&!$('#q').value)menu()});
 route();
-(async()=>{try{const u=await claude.use('user');isOwner=(await u?.isOwner())??false}catch(e){}
- try{db=await claude.use('db')}catch(e){}
- if((location.hash||'')==='#kitchen')route()})();
 </script>
 </body>
 </html>
